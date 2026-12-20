@@ -1,0 +1,13 @@
+extends: default
+
+configuration:
+  pageTitle: 博客
+  locale: zh-CN
+  analytics: null
+  baseUrl: roshad.github.io/quartz-blog
+
+plugins:
+  - source: "@quartz-community/cname"
+    enabled: false
+  - source: "@quartz-community/graph"
+    enabled: false
