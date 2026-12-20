@@ -380,6 +380,23 @@ describe("frontmatter built-in", () => {
     assert.deepStrictEqual(normalizeFrontmatter(data, "x").aliases, ["old-name"])
     assert.strictEqual(data.permalink, "short")
   })
+
+  test("normalizes compact Obsidian creation and modification dates", () => {
+    const data = readFrontmatterData('---\ndate created: 250702\ndate modified: "261219"\n---\n')
+    normalizeFrontmatter(data, "x")
+    assert.strictEqual(data.created, "2025-07-02")
+    assert.strictEqual(data.modified, "2026-12-19")
+    assert.strictEqual(data.published, undefined)
+  })
+
+  test("prefers standard date fields and ignores impossible compact dates", () => {
+    const data = readFrontmatterData(
+      "---\ncreated: 2020-01-02\ndate created: 250702\ndate modified: 260230\n---\n",
+    )
+    normalizeFrontmatter(data, "x")
+    assert.strictEqual(data.created, "2020-01-02")
+    assert.strictEqual(data.modified, "2020-01-02")
+  })
 })
 
 describe("links built-in", () => {

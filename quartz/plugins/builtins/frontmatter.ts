@@ -38,6 +38,18 @@ function coalesceAliases(data: Record<string, unknown>, aliases: string[]): unkn
   return undefined
 }
 
+function obsidianCompactDate(value: unknown): string | undefined {
+  if (typeof value !== "number" && typeof value !== "string") return undefined
+  const parts = /^(\d{2})(\d{2})(\d{2})$/.exec(String(value))
+  if (!parts) return undefined
+
+  const [, year, month, day] = parts
+  const date = `20${year}-${month}-${day}`
+  const timestamp = Date.parse(`${date}T00:00:00Z`)
+  if (Number.isNaN(timestamp)) return undefined
+  return new Date(timestamp).toISOString().startsWith(`${date}T`) ? date : undefined
+}
+
 function coerceToArray(input: unknown): string[] | undefined {
   if (input === undefined || input === null) return undefined
   if (!Array.isArray(input)) {
@@ -196,10 +208,13 @@ export function normalizeFrontmatter(
 
   const socialImage = coalesceAliases(data, ["socialImage", "image", "cover"])
 
-  const created = coalesceAliases(data, ["created", "date"])
+  const created =
+    coalesceAliases(data, ["created", "date"]) ?? obsidianCompactDate(data["date created"])
   if (created) data.created = created
 
-  const modified = coalesceAliases(data, ["modified", "lastmod", "updated", "last-modified"])
+  const modified =
+    coalesceAliases(data, ["modified", "lastmod", "updated", "last-modified"]) ??
+    obsidianCompactDate(data["date modified"])
   if (modified) data.modified = modified
   data.modified ||= created
 
